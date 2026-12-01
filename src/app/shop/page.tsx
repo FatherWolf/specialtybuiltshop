@@ -1,12 +1,13 @@
 'use client'
 
 import { useState, useEffect, Suspense } from 'react'
+import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { motion } from 'framer-motion'
 import { ShoppingCart, Filter } from 'lucide-react'
 import Header from '../../components/Header'
-import ProductModal from '../../components/ProductModal'
 import { formatPrice } from '../../lib/format'
+import { productHref } from '../../lib/product'
 
 // Map of permitted ?category= values (and a few aliases) to the internal filter key
 const CATEGORY_ALIASES: Record<string, string> = {
@@ -56,8 +57,6 @@ function ShopContent() {
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState(initialFilter)
   const [mounted, setMounted] = useState(false)
-  const [selectedProduct, setSelectedProduct] = useState<any>(null)
-  const [modalOpen, setModalOpen] = useState(false)
 
   useEffect(() => {
     setMounted(true)
@@ -261,16 +260,6 @@ function ShopContent() {
 
   const filteredProducts = displayProducts.filter(product => matchesCategory(product, filter))
 
-  const openProductModal = (product: any) => {
-    setSelectedProduct(product)
-    setModalOpen(true)
-  }
-
-  const closeProductModal = () => {
-    setModalOpen(false)
-    setSelectedProduct(null)
-  }
-
   return (
     <div className="min-h-screen bg-background">
       <Header />
@@ -372,11 +361,14 @@ function ShopContent() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, delay: index * 0.1 }}
-                  className={`bg-accent rounded-lg overflow-hidden hover:shadow-lg transition-shadow cursor-pointer ${
+                  className={`bg-accent rounded-lg overflow-hidden hover:shadow-lg transition-shadow ${
                     allSoldOut ? 'opacity-90' : ''
                   }`}
-                  onClick={() => openProductModal(product)}
                 >
+                  {/* Whole card links to the product's own page. A real link
+                      (not an onClick) means it works with middle-click/new
+                      tab, gets prefetched, and is crawlable. */}
+                  <Link href={productHref(product)} className="group block h-full">
                   <div className="aspect-square bg-muted relative">
                     {product.images && product.images.length > 0 ? (
                       <img
@@ -406,20 +398,16 @@ function ShopContent() {
                       <span className="text-xl font-bold text-primary">
                         ${formatPrice(product.priceRange.minVariantPrice.amount)}
                       </span>
-                      <motion.button
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          openProductModal(product)
-                        }}
-                        className="bg-secondary hover:bg-secondary/90 text-background px-4 py-2 rounded-lg font-medium text-sm transition-colors flex items-center space-x-2"
-                      >
+                      {/* Styled like a button but a span: the card is already
+                          a link, and nesting a <button> inside an <a> is
+                          invalid HTML. */}
+                      <span className="bg-secondary group-hover:bg-secondary/90 text-background px-4 py-2 rounded-lg font-medium text-sm transition-colors flex items-center space-x-2">
                         <ShoppingCart className="w-4 h-4" />
                         <span>View Details</span>
-                      </motion.button>
+                      </span>
                     </div>
                   </div>
+                  </Link>
                 </motion.div>
                 )
               })}
@@ -455,13 +443,6 @@ function ShopContent() {
           </div>
         </section>
       )}
-
-      {/* Product Modal */}
-      <ProductModal
-        product={selectedProduct}
-        isOpen={modalOpen}
-        onClose={closeProductModal}
-      />
     </div>
   )
 }

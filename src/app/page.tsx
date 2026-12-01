@@ -6,10 +6,10 @@ import { ChevronRightIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
-import ProductModal from '../components/ProductModal';
 import GiveawayBanner from '../components/GiveawayBanner';
 import GiveawayModal from '../components/GiveawayModal';
 import { formatPrice } from '../lib/format';
+import { productHref } from '../lib/product';
 
 const fallbackProducts = [
   {
@@ -29,8 +29,6 @@ const fallbackProducts = [
 export default function Home() {
   const [isMounted, setIsMounted] = useState(false);
   const [featuredProducts, setFeaturedProducts] = useState<any[]>([]);
-  const [selectedProduct, setSelectedProduct] = useState<any>(null);
-  const [modalOpen, setModalOpen] = useState(false);
 
   useEffect(() => {
     setIsMounted(true);
@@ -50,16 +48,6 @@ export default function Home() {
       console.error('Error fetching products:', error);
       setFeaturedProducts(fallbackProducts);
     }
-  };
-
-  const openProductModal = (product: any) => {
-    setSelectedProduct(product);
-    setModalOpen(true);
-  };
-
-  const closeModal = () => {
-    setModalOpen(false);
-    setSelectedProduct(null);
   };
 
   if (!isMounted) return null;
@@ -293,9 +281,9 @@ export default function Home() {
                 initial={{ opacity: 0, scale: 0.9 }}
                 whileInView={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="bg-gray-800 rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300 cursor-pointer border border-teal-500/20"
-                onClick={() => openProductModal(product)}
+                className="bg-gray-800 rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300 border border-teal-500/20"
               >
+                <Link href={productHref(product)} className="group block h-full">
                 <div className="aspect-square bg-slate-100 relative">
                   {product.images && product.images.length > 0 ? (
                     <img
@@ -316,12 +304,15 @@ export default function Home() {
                     <span className="text-2xl font-bold text-teal-400">
                       ${formatPrice(product.variants?.[0]?.price ?? '29.99')}
                     </span>
-                    <button className="flex items-center text-purple-400 hover:text-purple-300 font-medium">
+                    {/* A span, not a <button>: the whole card is already a
+                        link, and a button nested in an <a> is invalid HTML. */}
+                    <span className="flex items-center text-purple-400 group-hover:text-purple-300 font-medium">
                       View Details
                       <ChevronRightIcon className="w-4 h-4 ml-1" />
-                    </button>
+                    </span>
                   </div>
                 </div>
+                </Link>
               </motion.div>
             ))}
           </div>
@@ -374,15 +365,6 @@ export default function Home() {
       </section>
 
       <Footer />
-
-      {/* Product Modal */}
-      {selectedProduct && (
-        <ProductModal
-          product={selectedProduct}
-          isOpen={modalOpen}
-          onClose={closeModal}
-        />
-      )}
     </div>
   );
 }
