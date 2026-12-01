@@ -80,9 +80,12 @@ export default function ProductPageClient({ product }: { product: Product }) {
     <div className="min-h-screen bg-gray-900">
       <Header />
 
+      {/* Same purple → blue → teal wash as the home page hero, toned down a
+          notch so long descriptions stay easy to read on top of it. */}
+      <div className="bg-gradient-to-br from-purple-900/70 via-blue-950/60 to-teal-900/50">
       <main className="container mx-auto px-4 sm:px-6 max-w-6xl py-8 sm:py-12">
         {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="mb-6 sm:mb-8 text-sm text-gray-400">
+        <nav aria-label="Breadcrumb" className="mb-6 sm:mb-8 text-sm text-gray-300">
           <ol className="flex items-center flex-wrap gap-1">
             <li>
               <Link href="/" className="hover:text-white transition-colors">
@@ -115,7 +118,7 @@ export default function ProductPageClient({ product }: { product: Product }) {
         <div className="grid lg:grid-cols-2 gap-8 lg:gap-12">
           {/* Image Gallery */}
           <div className="space-y-4">
-            <div className="aspect-square bg-slate-100 rounded-xl overflow-hidden">
+            <div className="aspect-square bg-slate-100 rounded-2xl overflow-hidden ring-1 ring-purple-400/30 shadow-2xl shadow-purple-950/60">
               {activeImage ? (
                 <img
                   src={activeImage.src}
@@ -140,8 +143,8 @@ export default function ProductPageClient({ product }: { product: Product }) {
                     aria-pressed={selectedImage === index}
                     className={`aspect-square bg-slate-100 rounded-lg overflow-hidden border-2 transition-colors ${
                       selectedImage === index
-                        ? 'border-purple-500'
-                        : 'border-transparent hover:border-slate-400'
+                        ? 'border-teal-400'
+                        : 'border-transparent hover:border-purple-400/60'
                     }`}
                   >
                     <img
@@ -155,10 +158,12 @@ export default function ProductPageClient({ product }: { product: Product }) {
             )}
           </div>
 
-          {/* Product Details */}
-          <div className="space-y-6">
+          {/* Product Details — frosted dark card, like the home page's
+              product cards, so text has solid contrast over the gradient.
+              h-fit keeps it from stretching to the gallery's height. */}
+          <div className="space-y-6 h-fit bg-gray-900/60 backdrop-blur-sm border border-purple-500/20 rounded-2xl p-5 sm:p-8 shadow-xl">
             <div>
-              <h1 className="text-3xl sm:text-4xl font-bold text-white mb-3 leading-tight">
+              <h1 className="text-3xl sm:text-4xl font-bold mb-3 leading-tight bg-gradient-to-r from-purple-300 to-teal-300 bg-clip-text text-transparent">
                 {product.title}
               </h1>
               <div className="text-3xl font-bold text-teal-400 mb-2">
@@ -202,8 +207,8 @@ export default function ProductPageClient({ product }: { product: Product }) {
                           !available
                             ? 'border-gray-700 bg-gray-900/40 text-gray-500 line-through cursor-not-allowed'
                             : selected
-                              ? 'border-purple-500 bg-purple-900/50 text-white'
-                              : 'border-gray-600 hover:border-purple-400 text-gray-300 hover:text-white'
+                              ? 'border-teal-400 bg-purple-600/40 text-white'
+                              : 'border-purple-500/30 bg-gray-900/40 hover:border-purple-400 text-gray-200 hover:text-white'
                         }`}
                       >
                         <span>{variant.title}</span>
@@ -248,7 +253,7 @@ export default function ProductPageClient({ product }: { product: Product }) {
                   maxLength={CUSTOM_TEXT_MAX}
                   rows={3}
                   placeholder="e.g. Gloss black powder coat, satin clear on the logo"
-                  className="w-full px-4 py-3 bg-gray-800 border border-gray-600 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-y"
+                  className="w-full px-4 py-3 bg-gray-900/70 border border-purple-500/30 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-y"
                 />
                 <div className="flex justify-end mt-1">
                   <span
@@ -272,7 +277,7 @@ export default function ProductPageClient({ product }: { product: Product }) {
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                   aria-label="Decrease quantity"
-                  className="p-2 border border-gray-600 rounded-lg hover:border-purple-400 transition-colors text-gray-300"
+                  className="p-2 border border-purple-500/30 bg-gray-900/40 rounded-lg hover:border-purple-400 transition-colors text-gray-200"
                 >
                   <Minus className="w-4 h-4" />
                 </button>
@@ -286,7 +291,7 @@ export default function ProductPageClient({ product }: { product: Product }) {
                   type="button"
                   onClick={() => setQuantity((q) => q + 1)}
                   aria-label="Increase quantity"
-                  className="p-2 border border-gray-600 rounded-lg hover:border-purple-400 transition-colors text-gray-300"
+                  className="p-2 border border-purple-500/30 bg-gray-900/40 rounded-lg hover:border-purple-400 transition-colors text-gray-200"
                 >
                   <Plus className="w-4 h-4" />
                 </button>
@@ -300,7 +305,7 @@ export default function ProductPageClient({ product }: { product: Product }) {
               whileHover={canAdd ? { scale: 1.02 } : {}}
               whileTap={canAdd ? { scale: 0.98 } : {}}
               disabled={!canAdd}
-              className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 disabled:from-gray-700 disabled:to-gray-700 disabled:text-gray-400 disabled:cursor-not-allowed text-white px-6 py-4 rounded-lg font-semibold text-lg transition-all duration-300 flex items-center justify-center space-x-2 shadow-lg"
+              className="w-full bg-gradient-to-r from-purple-500 to-teal-600 hover:from-purple-600 hover:to-teal-700 disabled:from-gray-700 disabled:to-gray-700 disabled:text-gray-400 disabled:cursor-not-allowed text-white px-6 py-4 rounded-full font-semibold text-lg transition-all duration-300 flex items-center justify-center space-x-2 shadow-xl"
             >
               <ShoppingCart className="w-5 h-5" />
               <span>{canAdd ? 'Add to Cart' : 'Out of Stock'}</span>
@@ -313,7 +318,7 @@ export default function ProductPageClient({ product }: { product: Product }) {
             {/* Description — sits in the buy column so fitment details are
                 right next to Add to Cart instead of below the fold. */}
             {product.body_html && (
-              <div className="border-t border-gray-700 pt-6">
+              <div className="border-t border-purple-500/20 pt-6">
                 <h2 className="text-xl font-bold text-white mb-4">
                   Product Details
                 </h2>
@@ -330,6 +335,7 @@ export default function ProductPageClient({ product }: { product: Product }) {
           </div>
         </div>
       </main>
+      </div>
 
       <Footer />
     </div>
