@@ -1,0 +1,47 @@
+{%- comment -%}
+  ==== Specialty Built: forward Shopify storefront visits to specialtybuilt.com ====
+
+  WHERE THIS LIVES: Shopify Admin > Online Store > Themes > (live theme) > ... >
+  Edit code > layout/theme.liquid, pasted directly after the opening <head> tag.
+  This file in the website repo is the source of truth; keep the two in sync.
+
+  WHY: The real storefront is the Next.js site on our VPS (specialtybuilt.com).
+  Shopify still serves its own theme at specialtybuilt.myshopify.com, and that's
+  where Shopify-fed channels send people: Instagram/Facebook shop product taps,
+  "Continue shopping" after checkout, old links. This forwards those visitors to
+  the same page on the real site. Product URLs line up exactly because the VPS
+  site uses Shopify's /products/<handle> shape.
+
+  NOT TOUCHED: cart, checkout, customer accounts, policy pages, password page —
+  they aren't matched below, so checkout keeps working normally.
+
+  - Skipped inside the theme editor so Online Store > Customize still works.
+  - Add ?sb_stay=1 to any URL to view the Shopify theme without forwarding.
+  - JavaScript-only on purpose: crawlers that don't run JS (e.g. Meta's catalog
+    checker) still see Shopify's normal product page, which matches the catalog
+    exactly; real visitors get forwarded.
+  - To undo: delete this block from theme.liquid and save.
+{%- endcomment -%}
+{%- unless request.design_mode -%}
+  {%- assign sb_path = '' -%}
+  {%- case request.page_type -%}
+    {%- when 'product' -%}
+      {%- assign sb_path = '/products/' | append: product.handle -%}
+    {%- when 'index' -%}
+      {%- assign sb_path = '/' -%}
+    {%- when 'collection', 'list-collections', 'search' -%}
+      {%- assign sb_path = '/shop?category=all' -%}
+  {%- endcase -%}
+  {%- if sb_path != '' -%}
+    <script>
+      (function () {
+        if (/[?&]sb_stay=1(&|$)/.test(window.location.search)) return;
+        var url = 'https://specialtybuilt.com' + {{ sb_path | json }};
+        // Carry Instagram/Facebook tracking params (utm_*, fbclid) along on
+        // product and home links so traffic sources stay attributable.
+        if (url.indexOf('?') === -1) url += window.location.search;
+        window.location.replace(url);
+      })();
+    </script>
+  {%- endif -%}
+{%- endunless -%}

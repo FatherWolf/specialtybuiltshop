@@ -32,11 +32,11 @@ export const metadata: Metadata = {
     description: "Premium diesel performance parts and apparel for Duramax, Cummins, and Powerstroke platforms.",
     type: "website",
     locale: "en_US",
-    url: "https://specialtybuiltshop.com",
+    url: "https://specialtybuilt.com",
     siteName: "Specialty Built Performance and Fab",
     images: [
       {
-        url: 'https://specialtybuiltshop.com/logo.png',
+        url: 'https://specialtybuilt.com/logo.png',
         width: 1200,
         height: 630,
         alt: 'Specialty Built Performance and Fab Logo',
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: "Specialty Built Performance and Fab - Diesel Parts & Apparel",
     description: "Premium diesel performance parts and apparel for Duramax, Cummins, and Powerstroke platforms.",
-    images: ['https://specialtybuiltshop.com/logo.png'],
+    images: ['https://specialtybuilt.com/logo.png'],
   },
 };
 
